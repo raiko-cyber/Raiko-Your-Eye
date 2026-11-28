@@ -50,7 +50,8 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.apk': 'application/vnd.android.package-archive'
 };
 
 function systemPrompt(language) {
@@ -474,6 +475,7 @@ function serveStatic(req, res, pathname) {
     const ext = path.extname(file).toLowerCase();
     res.writeHead(200, {
       'content-type': TYPES[ext] || 'application/octet-stream',
+      ...(ext === '.apk' ? { 'content-disposition': 'attachment; filename="Raiko.apk"' } : {}),
       'cache-control': ext === '.png' ? 'public, max-age=86400' : 'no-cache'
     });
     res.end(req.method === 'HEAD' ? undefined : data);
