@@ -3,3 +3,10 @@ node_modules/
 # Piper и казахский голос (130 МБ) — скачиваются отдельно, в GitHub не кладём
 piper/
 test-kk.wav
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.apk

@@ -43,7 +43,8 @@ body{
     linear-gradient(180deg,var(--ink-2) 0%,var(--ink) 55%);
   background-color:var(--ink);background-attachment:fixed;
   color:var(--paper);font-family:var(--body);font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%;
-  -webkit-tap-highlight-color:transparent}
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
 :focus-visible{outline:5px solid var(--sky);outline-offset:4px}
@@ -206,6 +207,8 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   </form>
 
   <p class="note" id="note"></p>
+  <!-- Запасной вывод для TalkBack/VoiceOver: заполняется только если голос приложения не сработал -->
+  <p class="vh" id="sr" aria-live="assertive"></p>
   <div class="spacer"></div>
 
   <div class="dock" id="dock" hidden>
@@ -220,7 +223,10 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     ru:{around:"Что вокруг?",hint:"Нажмите, и я расскажу",text:"Прочитать текст",thing:"Что это за предмет?",
         mic:"Сказать голосом",micStop:"Слушаю. Нажмите, чтобы закончить",ph:"Или напишите вопрос",ask:"Спросить",repeat:"Повторить",stop:"Стоп",
         ready:"Готов",looking:"Смотрю…",speaking:"Говорю…",listening:"Слушаю…",
-        intro:"Наведите камеру и нажмите большую жёлтую кнопку. Я расскажу вслух, что перед вами. Голосом можно сказать: «что вокруг», «прочитай», «что это» или задать любой вопрос.",
+        intro:"Коснитесь экрана в любом месте или нажмите большую жёлтую кнопку, и я расскажу вслух, что перед камерой. Подержите палец на экране, чтобы спросить голосом: «что вокруг», «прочитай», «что это», «где я» или любой вопрос.",
+        tour:"Здравствуйте, это Raiko. Коснитесь экрана в любом месте, и я расскажу, что перед камерой. Чтобы спросить голосом, подержите палец на экране или нажмите кнопку микрофона в самом низу. Можно сказать: что вокруг, прочитай, что это, где я, повтори, стоп. Скажите «помощь», и я повторю эту подсказку.",
+        tourNoMic:"Здравствуйте, это Raiko. Коснитесь экрана в любом месте, и я расскажу, что перед камерой. Голосовые команды в этом браузере не работают, но вопрос можно написать в поле внизу.",
+        noSR:"Голосовые команды в этом браузере не работают. Коснитесь экрана, и я расскажу, что перед камерой.",
         camOff:"Камера выключена. Нажмите здесь, чтобы включить.",
         noKey:"На сервере не настроен ключ ИИ. Откройте файл README и впишите ключ.",
         noMic:"Нет доступа к микрофону. Разрешите его в настройках браузера.",
@@ -232,11 +238,16 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
         where:"Где я?",finding:"Определяю, где вы…",noGeo:"Не удалось определить место. Разрешите геолокацию в настройках и включите GPS.",
         noAddr:"Не удалось найти адрес. Ваши координаты: ",accuracy:"Точность примерно {m} метров.",
         aiBusy:"Сервис ИИ сейчас перегружен. Попробуйте через несколько секунд.",noSpeech:"Не расслышал. Нажмите и скажите ещё раз.",
+        tourApp:"Здравствуйте, это Raiko. Нажмите кнопку громкости вверх или коснитесь экрана, и я расскажу, что перед камерой. Нажмите кнопку громкости вниз и задайте вопрос голосом, например: прочитай, что это, где я. Чтобы изменить громкость, держите кнопку нажатой. Скажите «помощь», и я повторю эту подсказку.",
+        readyApp:"Raiko готов.",noCam:"Камера недоступна. Разрешите камеру для Raiko в настройках телефона и попробуйте ещё раз.",offlineApp:"Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.",
         langName:"Русский язык.",kkFallback:""},
     kk:{around:"Айналамда не бар?",hint:"Басыңыз, айтып беремін",text:"Мәтінді оқу",thing:"Бұл қандай зат?",
         mic:"Дауыспен айту",micStop:"Тыңдап тұрмын. Аяқтау үшін басыңыз",ph:"Немесе сұрағыңызды жазыңыз",ask:"Сұрау",repeat:"Қайталау",stop:"Тоқтату",
         ready:"Дайын",looking:"Қарап жатырмын…",speaking:"Айтып жатырмын…",listening:"Тыңдап тұрмын…",
-        intro:"Камераны бағыттап, үлкен сары батырманы басыңыз. Алдыңызда не бар екенін дауыстап айтып беремін. Дауыспен «айналамда не бар», «оқы», «бұл не» деп айтуға немесе кез келген сұрақ қоюға болады.",
+        intro:"Экранның кез келген жерін түртіңіз немесе үлкен сары батырманы басыңыз, камера алдында не бар екенін дауыстап айтып беремін. Дауыспен сұрау үшін саусағыңызды экранда ұстап тұрыңыз: «айналамда не бар», «оқы», «бұл не», «мен қайдамын» немесе кез келген сұрақ.",
+        tour:"Сәлеметсіз бе, бұл Raiko. Экранның кез келген жерін түртсеңіз, камера алдында не бар екенін айтып беремін. Дауыспен сұрау үшін саусағыңызды экранда ұстап тұрыңыз немесе ең төмендегі микрофон батырмасын басыңыз. Айналамда не бар, оқы, бұл не, мен қайдамын, қайтала, тоқта деп айтуға болады. «Көмек» десеңіз, осы кеңесті қайталаймын.",
+        tourNoMic:"Сәлеметсіз бе, бұл Raiko. Экранның кез келген жерін түртсеңіз, камера алдында не бар екенін айтып беремін. Бұл браузерде дауыстық командалар жұмыс істемейді, бірақ сұрақты төмендегі өріске жазуға болады.",
+        noSR:"Бұл браузерде дауыстық командалар жұмыс істемейді. Экранды түртіңіз, камера алдында не бар екенін айтып беремін.",
         camOff:"Камера өшірулі. Қосу үшін осы жерді басыңыз.",
         noKey:"Серверде жасанды интеллект кілті бапталмаған. README файлын ашып, кілтті жазыңыз.",
         noMic:"Микрофонға рұқсат жоқ. Браузер баптауларында рұқсат беріңіз.",
@@ -248,11 +259,16 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
         where:"Мен қайдамын?",finding:"Қайда екеніңізді анықтап жатырмын…",noGeo:"Орынды анықтау мүмкін болмады. Баптауларда геолокацияға рұқсат беріп, GPS-ті қосыңыз.",
         noAddr:"Мекенжай табылмады. Сіздің координаттарыңыз: ",accuracy:"Дәлдігі шамамен {m} метр.",
         aiBusy:"Жасанды интеллект қызметі қазір бос емес. Бірнеше секундтан кейін қайталаңыз.",noSpeech:"Естімедім. Басып, қайта айтыңыз.",
+        tourApp:"Сәлеметсіз бе, бұл Raiko. Дыбысты көтеру батырмасын басыңыз немесе экранды түртіңіз, камера алдында не бар екенін айтып беремін. Дыбысты азайту батырмасын басып, сұрағыңызды дауыстап айтыңыз, мысалы: оқы, бұл не, мен қайдамын. Дыбыс деңгейін өзгерту үшін батырманы басып тұрыңыз. «Көмек» десеңіз, осы кеңесті қайталаймын.",
+        readyApp:"Raiko дайын.",noCam:"Камера қолжетімсіз. Телефон баптауларында Raiko-ға камераға рұқсат беріп, қайталап көріңіз.",offlineApp:"Сервермен байланыс жоқ. Интернетті тексеріп, қайталап көріңіз.",
         langName:"Қазақ тілі.",kkFallback:"Қазақ дауысы жоқ, орыс дауысымен оқимын."},
     en:{around:"What is around me?",hint:"Press and I will tell you",text:"Read the text",thing:"What is this object?",
         mic:"Say it by voice",micStop:"Listening. Press to finish",ph:"Or type your question",ask:"Ask",repeat:"Repeat",stop:"Stop",
         ready:"Ready",looking:"Looking…",speaking:"Speaking…",listening:"Listening…",
-        intro:"Point the camera and press the big yellow button. I will say aloud what is in front of you. By voice you can say \"what is around\", \"read\", \"what is this\", or ask any question.",
+        intro:"Tap anywhere on the screen or press the big yellow button, and I will say aloud what is in front of the camera. Hold your finger on the screen to ask by voice: \"what is around\", \"read\", \"what is this\", \"where am I\", or any question.",
+        tour:"Hello, this is Raiko. Tap anywhere on the screen and I will tell you what is in front of the camera. To ask by voice, hold your finger on the screen or press the microphone button at the very bottom. You can say: what is around, read, what is this, where am I, repeat, stop. Say help and I will repeat this.",
+        tourNoMic:"Hello, this is Raiko. Tap anywhere on the screen and I will tell you what is in front of the camera. Voice commands do not work in this browser, but you can type a question in the box below.",
+        noSR:"Voice commands do not work in this browser. Tap the screen and I will tell you what is in front of the camera.",
         camOff:"The camera is off. Press here to turn it on.",
         noKey:"The AI key is not set on the server. Open the README file and add the key.",
         noMic:"No access to the microphone. Allow it in the browser settings.",
@@ -264,6 +280,8 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
         where:"Where am I?",finding:"Finding where you are…",noGeo:"Could not find your location. Allow location in settings and turn on GPS.",
         noAddr:"Could not find the address. Your coordinates: ",accuracy:"Accuracy about {m} metres.",
         aiBusy:"The AI service is overloaded right now. Try again in a few seconds.",noSpeech:"I did not hear you. Press and say it again.",
+        tourApp:"Hello, this is Raiko. Press volume up or tap the screen and I will tell you what is in front of the camera. Press volume down and ask a question by voice, for example: read, what is this, where am I. To change the volume, hold the button down. Say help and I will repeat this.",
+        readyApp:"Raiko is ready.",noCam:"The camera is not available. Allow the camera for Raiko in the phone settings and try again.",offlineApp:"No connection to the server. Check the internet and try again.",
         langName:"English.",kkFallback:""}
   };
   var VOICE_LANG={kk:"kk-KZ",ru:"ru-RU",en:"en-US"};
@@ -271,9 +289,9 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   /* Слово сравнивается целиком. Знак ~ в конце значит «любое окончание» (оқы~ подходит к «оқып», «оқышы»).
      Раньше «камер» в любой фразе переключало камеру («что видит камера»), а «где я» срабатывало на «где ящик». */
   var CMD={
-    ru:{around:["что вокруг","что передо мной","что впереди","опиши~","вокруг"],text:["прочитай","прочти","читай","прочитать","текст"],thing:["что это","что за предмет","что у меня в руке","предмет"],repeat:["повтори","еще раз"],stop:["стоп","хватит","замолчи","тихо"],where:["где я","мой адрес","где нахожусь","какая улица","на какой я улице"],flip:["переключи~","смени камеру","другая камера","передн~","задн~","селфи"]},
-    kk:{around:["айналамда~","алдымда~","сипатта~","айнала~"],text:["оқы~","мәтін~"],thing:["бұл не","қандай зат","қолымда не~","зат"],repeat:["қайтала~","тағы бір рет","тағы айт~"],stop:["тоқта~","стоп","жетеді","үндеме"],where:["қайдамын","мекенжай~","қай көше~"],flip:["ауыстыр~","алдыңғы камера","артқы камера"]},
-    en:{around:["what is around~","what's around~","around me","in front~","describe~"],text:["read"],thing:["what is this","what's this","what am i holding","object"],repeat:["repeat","again"],stop:["stop","quiet","be quiet"],where:["where am i","my address","which street","what street"],flip:["switch camera","switch the camera","change camera","flip~","selfie","front camera","back camera"]}
+    ru:{around:["что вокруг","что передо мной","что впереди","опиши~","вокруг"],text:["прочитай","прочти","читай","прочитать","текст"],thing:["что это","что за предмет","что у меня в руке","предмет"],repeat:["повтори","еще раз"],stop:["стоп","хватит","замолчи","тихо"],where:["где я","мой адрес","где нахожусь","какая улица","на какой я улице"],flip:["переключи~","смени камеру","другая камера","передн~","задн~","селфи"],help:["помощь","помоги","что ты умеешь","как пользоваться"]},
+    kk:{around:["айналамда~","алдымда~","сипатта~","айнала~"],text:["оқы~","мәтін~"],thing:["бұл не","қандай зат","қолымда не~","зат"],repeat:["қайтала~","тағы бір рет","тағы айт~"],stop:["тоқта~","стоп","жетеді","үндеме"],where:["қайдамын","мекенжай~","қай көше~"],flip:["ауыстыр~","алдыңғы камера","артқы камера"],help:["көмек~","не істей аласың","қалай қолданамын"]},
+    en:{around:["what is around~","what's around~","around me","in front~","describe~"],text:["read"],thing:["what is this","what's this","what am i holding","object"],repeat:["repeat","again"],stop:["stop","quiet","be quiet"],where:["where am i","my address","which street","what street"],flip:["switch camera","switch the camera","change camera","flip~","selfie","front camera","back camera"],help:["help","what can you do","how to use~"]}
   };
   function norm(s){ return String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[.!?,;:«»"()—–-]/g," ").replace(/\s+/g," ").trim(); }
   function $(id){return document.getElementById(id)}
@@ -286,6 +304,25 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   var state="ready", showing="intro", speakToken=0, rec=null, audioCtx=null, unlocked=false, wake=null;
   var video=$("video");
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  /* Android-приложение Raiko (папка android/): в WebView нет браузерного распознавания речи,
+     его заменяет распознавание Android через мост RaikoNative. Интерфейс тот же, что у SpeechRecognition. */
+  var NATIVE=window.RaikoNative||null;
+  window.__raikoNative={speech:function(){},srErr:function(){},srEnd:function(){},ttsDone:function(){},ttsErr:function(){}};
+  /* В WebView webkitSpeechRecognition существует, но не работает, поэтому в приложении он всегда заменяется */
+  if(NATIVE&&NATIVE.canListen()){
+    SR=function(){ this.lang="ru-RU"; this.onresult=null; this.onerror=null; this.onend=null; };
+    SR.prototype.start=function(){
+      var r=this, b=window.__raikoNative;
+      b.speech=function(text){ if(r.onresult) r.onresult({results:[[{transcript:text}]]}); };
+      b.srErr=function(code){ if(r.onerror) r.onerror({error:code}); };
+      b.srEnd=function(){ b.speech=b.srErr=b.srEnd=function(){}; if(r.onend) r.onend(); };
+      NATIVE.listen(this.lang);
+    };
+    SR.prototype.stop=function(){ NATIVE.stopListen(); };
+  }
+  if(NATIVE&&NATIVE.vibrate){
+    try{ Object.defineProperty(navigator,"vibrate",{configurable:true,value:function(p){ try{ NATIVE.vibrate(String([].concat(p))); }catch(e){} return true; }}); }catch(e){}
+  }
 
   function t(k){return T[lang][k]}
   function setStatus(s){ state=s; var el=$("status"); el.dataset.state=s; el.textContent=t(s); }
@@ -335,6 +372,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     speakToken++;
     try{ player.onended=null; player.onerror=null; player.pause(); }catch(e){}
     try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+    try{ if(NATIVE) NATIVE.stopSpeak(); }catch(e){}
     if(state==="speaking") setStatus("ready");
   }
   /* Chrome загружает список голосов не сразу, поэтому держим его и обновляем по событию */
@@ -381,6 +419,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     var my=++speakToken, l=lang;
     try{ player.pause(); }catch(e){}
     try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+    try{ if(NATIVE) NATIVE.stopSpeak(); }catch(e){}
     var pieces=chunksOf(text), i=0, pending=fetchSpeech(pieces[0],l), switched=false;
     setStatus("speaking");
     /* Сервер не ответил: дочитываем остаток голосом телефона */
@@ -405,8 +444,17 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   }
   /* Голос телефона: запасной вариант, когда сервер озвучки недоступен */
   function deviceSay(text,onDone,my){
-    if(!("speechSynthesis" in window)||!window.SpeechSynthesisUtterance){ setStatus("ready"); if(onDone) onDone(); return; }
     if(my!==speakToken) return;
+    if(NATIVE){
+      /* Голос телефона через Android TextToSpeech */
+      var nid="s"+my, nb=window.__raikoNative;
+      setStatus("speaking");
+      nb.ttsDone=function(x){ if(x!==nid||my!==speakToken) return; setStatus("ready"); if(onDone) onDone(); };
+      nb.ttsErr=function(x){ if(x!==nid||my!==speakToken) return; setStatus("ready"); announce(text); };
+      try{ NATIVE.speak(text,lang,nid); }catch(e){ setStatus("ready"); announce(text); }
+      return;
+    }
+    if(!("speechSynthesis" in window)||!window.SpeechSynthesisUtterance){ announce(text); setStatus("ready"); if(onDone) onDone(); return; }
     try{ window.speechSynthesis.cancel(); }catch(e){}
     if(!voices.length) loadVoices();
     if(kkMissing()) $("note").textContent=t("noVoice");
@@ -425,8 +473,11 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
       var u=new SpeechSynthesisUtterance(piece);
       u.lang=useLang; if(voice) u.voice=voice;
       u.onend=next;
-      u.onerror=function(){ if(my===speakToken) setStatus("ready"); };
-      try{ window.speechSynthesis.speak(u); }catch(e){ setStatus("ready"); }
+      u.onerror=function(ev){
+        if(my!==speakToken||(ev&&(ev.error==="interrupted"||ev.error==="canceled"))) return;
+        setStatus("ready"); announce(parts.slice(i-1).join(" "));
+      };
+      try{ window.speechSynthesis.speak(u); }catch(e){ setStatus("ready"); announce(parts.slice(i-1).join(" ")); }
     }
     next();
   }
@@ -514,6 +565,8 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
       }
     }
     if(img){ send(img,job); return; }
+    /* В Android-приложении окно выбора фото незрячему не поможет: говорим, что камера недоступна */
+    if(NATIVE){ fail("noCam"); return; }
     /* Камера не включена: запасной путь через обычный снимок */
     pendingJob=job;
     try{ $("file").click(); }catch(e){}
@@ -527,7 +580,9 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     im.onerror=function(){ URL.revokeObjectURL(url); fail("err"); };
     im.src=url;
   });
-  function fail(key){ show(key); beep(220,220); try{ if(navigator.vibrate) navigator.vibrate(300); }catch(e){} say(t(key)); }
+  /* Передаёт текст программе чтения с экрана, когда голос приложения не сработал */
+  function announce(text){ var el=$("sr"); el.textContent=""; setTimeout(function(){ el.textContent=text; },60); }
+  function fail(key){ if(NATIVE&&key==="offline") key="offlineApp"; show(key); beep(220,220); try{ if(navigator.vibrate) navigator.vibrate(300); }catch(e){} say(t(key)); }
   /* Без этого при зависшей связи приложение навсегда оставалось «Смотрю…» и кнопки не нажимались */
   function fetchWithTimeout(url,opts,ms){
     var ctl=window.AbortController?new AbortController():null, timer=null;
@@ -632,6 +687,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
       if(has(c.text)){ look({mode:"text"}); return; }
       if(has(c.thing)){ look({mode:"thing"}); return; }
       if(has(c.around)){ look({mode:"around"}); return; }
+      if(has(c.help)){ markTour(); say(tourText()); return; }
     }
     look({mode:"question",q:said});
   }
@@ -640,9 +696,10 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     $("l-mic").textContent=listening?t("micStop"):t("mic");
     if(listening) setStatus("listening"); else if(state==="listening") setStatus("ready");
   }
+  var toggleMic=null;
   if(SR){
     $("dock").hidden=false;
-    $("mic").addEventListener("click",function(){
+    toggleMic=function(){
       if(listening){ try{ rec.stop(); }catch(e){} return; }
       if(busy) return;
       stopSpeaking();
@@ -668,15 +725,60 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
         };
         rec.start(); listening=true; micUI(); beep(660,70);
       }catch(e){ listening=false; micUI(); }
-    });
+    };
+    $("mic").addEventListener("click",toggleMic);
   }
+
+  /* ---------- жесты: касание в любом месте экрана ----------
+     Не нужно искать кнопку: короткое касание пустого места = «Что вокруг?»,
+     долгое (больше 0,65 с) = «Слушаю вопрос». Кнопки и поле ввода работают как обычно.
+     При первом касании человек сначала слышит голосовую подсказку. */
+  function tourDone(){ try{ return localStorage.getItem("raiko-tour")==="1"; }catch(e){ return true; } }
+  function markTour(){ try{ localStorage.setItem("raiko-tour","1"); }catch(e){} }
+  function tourText(){ return NATIVE?t("tourApp"):SR?t("tour"):t("tourNoMic"); }
+  function greet(){ unlock(); if(!tourDone()){ markTour(); say(tourText()); } else say(t("readyApp")); }
+  /* Кнопки громкости в Android-приложении: вверх = «Что вокруг?», вниз = вопрос голосом.
+     Долгое нажатие меняет громкость как обычно (это делает само приложение). */
+  window.raikoKey=function(k){
+    unlock();
+    if(k==="up"){ if(listening){ try{ rec.stop(); }catch(_){} return; } if(!busy) look({mode:"around"}); }
+    else if(k==="down"){ if(toggleMic) toggleMic(); else say(t("noSR")); }
+  };
+  function onControl(el){ return !!(el&&el.closest&&el.closest("button,input,textarea,select,a,label,form")); }
+  var pressTimer=null, longFired=false, pressX=0, pressY=0;
+  function cancelPress(){ clearTimeout(pressTimer); pressTimer=null; }
+  document.addEventListener("pointerdown",function(e){
+    longFired=false;
+    if(onControl(e.target)||e.isPrimary===false) return;
+    pressX=e.clientX; pressY=e.clientY; cancelPress();
+    pressTimer=setTimeout(function(){
+      pressTimer=null; longFired=true;
+      try{ if(navigator.vibrate) navigator.vibrate(30); }catch(_){}
+      if(toggleMic){ if(!listening&&!busy) toggleMic(); } else say(t("noSR"));
+    },650);
+  });
+  document.addEventListener("pointerup",cancelPress);
+  document.addEventListener("pointercancel",cancelPress);
+  document.addEventListener("pointermove",function(e){
+    if(pressTimer&&(Math.abs(e.clientX-pressX)>15||Math.abs(e.clientY-pressY)>15)) cancelPress();
+  });
+  document.addEventListener("click",function(e){
+    if(onControl(e.target)) return;
+    if(longFired){ longFired=false; return; }
+    if(!tourDone()){ markTour(); stopSpeaking(); say(tourText()); return; }
+    if(listening){ try{ rec.stop(); }catch(_){} return; }
+    if(busy) return;
+    look({mode:"around"});
+  });
+  /* Долгое касание не должно открывать меню «копировать / выделить» */
+  document.addEventListener("contextmenu",function(e){ if(!onControl(e.target)) e.preventDefault(); });
 
   render();
   startCamera();
   /* Страница могла открыться из кеша, а сервер (или туннель) уже закрыт: сразу показываем, что нужна новая ссылка */
   fetchWithTimeout("/api/health",{cache:"no-store"},8000)
-    .then(function(r){ if(!r.ok) throw new Error("bad"); })
-    .catch(function(){ show("offline"); setStatus("ready"); });
+    .then(function(r){ if(!r.ok) throw new Error("bad"); if(NATIVE) greet(); })
+    .catch(function(){ show(NATIVE?"offlineApp":"offline"); setStatus("ready"); if(NATIVE) say(t("offlineApp")); });
   if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("/sw.js").catch(function(){}); }); }
 })();
 </script>
