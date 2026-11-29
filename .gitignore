@@ -10,3 +10,5 @@ android/app/build/
 android/local.properties
 android/.idea/
 *.apk
+# Готовое приложение для скачивания с сервера: /Raiko.apk
+!public/Raiko.apk
