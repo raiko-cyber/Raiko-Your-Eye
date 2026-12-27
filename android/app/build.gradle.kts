@@ -10,8 +10,8 @@ android {
         applicationId = "kz.raiko.youreye"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         // Адрес сервера Raiko. Свой адрес: ./gradlew assembleDebug -PraikoServer=https://мой-адрес
         val server = (project.findProperty("raikoServer") as String?) ?: "https://raiko-your-eye.onrender.com"
         resValue("string", "server_url", server)

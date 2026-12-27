@@ -20,12 +20,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   // Сначала сеть, чтобы всегда была свежая версия; кеш только когда сети нет
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req).then((hit) => hit || caches.match('/index.html')))
-  );
+  const net = fetch(req).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    return res;
+  });
+  const answer = net.catch(() => caches.match(req).then((hit) => hit || caches.match('/index.html')));
+  if (req.mode !== 'navigate') { event.respondWith(answer); return; }
+  // Сервер на Render просыпается до минуты: через 4 секунды открываем страницу из кеша, она сама скажет «Подключаюсь»
+  const cached = new Promise((r) => setTimeout(r, 4000)).then(() => caches.match(req)).then((hit) => hit || answer);
+  event.respondWith(Promise.race([answer, cached]));
 });

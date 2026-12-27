@@ -5,10 +5,12 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -28,11 +30,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Raiko-Your Eye для Android.
@@ -42,6 +47,7 @@ import java.util.Locale;
  *  - распознавание речи Android (в WebView браузерного распознавания нет);
  *  - голос телефона (TextToSpeech) как запасной вариант озвучки;
  *  - голосовое приветствие сразу при запуске, без касания экрана;
+ *  - звонки: отдаёт странице контакты (имена и номера не уходят с телефона) и набирает номер;
  *  - голосом сообщает, что идёт подключение к серверу или что связи нет.
  */
 public class MainActivity extends Activity {
@@ -51,7 +57,9 @@ public class MainActivity extends Activity {
             Manifest.permission.CAMERA,
             Manifest.permission.RECORD_AUDIO,
             Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.CALL_PHONE
     };
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -413,6 +421,30 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void speak(String text, String lang, String id) { speakTts(text, lang, id); }
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
         @JavascriptInterface public void retry() { ui.post(MainActivity.this::retry); }
+        // [[имя, номер], …], по одному номеру на человека (сначала основной). Пустая строка: нет разрешения
+        @JavascriptInterface public String contacts() {
+            if (!has(Manifest.permission.READ_CONTACTS)) return "";
+            JSONArray out = new JSONArray();
+            Set<Long> seen = new HashSet<>();
+            try (Cursor c = getContentResolver().query(Phone.CONTENT_URI,
+                    new String[]{Phone.CONTACT_ID, Phone.DISPLAY_NAME, Phone.NUMBER}, null, null,
+                    Phone.IS_SUPER_PRIMARY + " DESC, " + Phone.IS_PRIMARY + " DESC")) {
+                while (c != null && c.moveToNext()) {
+                    if (c.getString(1) == null || c.getString(2) == null || !seen.add(c.getLong(0))) continue;
+                    out.put(new JSONArray().put(c.getString(1)).put(c.getString(2)));
+                }
+            }
+            return out.toString();
+        }
+        @JavascriptInterface public String call(String number) {
+            // Экстренные номера (103, 112) Android не даёт набрать приложению: открываем набор номера
+            boolean dial = number.length() <= 3;
+            if (!dial && !has(Manifest.permission.CALL_PHONE)) return "denied";
+            try {
+                startActivity(new Intent(dial ? Intent.ACTION_DIAL : Intent.ACTION_CALL, Uri.fromParts("tel", number, null)));
+                return dial ? "dial" : "ok";
+            } catch (Exception e) { return "err"; }
+        }
         // WebView не даёт вибрировать без касания экрана, а кнопки громкости касанием не считаются
         @JavascriptInterface public void vibrate(String csv) {
             try {

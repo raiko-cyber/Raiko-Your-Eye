@@ -83,7 +83,6 @@ function taskPrompt(mode, question, language) {
   return 'Task: describe what is in front of the person so they can understand the place and move safely. Keep it under 70 words.';
 }
 
-// Простое ограничение частоты запросов, чтобы чужие не потратили ваш ключ
 // Ограничитель: не больше perIp запросов в минуту с одного телефона и globalMax на всех вместе
 function makeLimiter(perIp, globalMax) {
   const byIp = new Map();
@@ -102,31 +101,13 @@ function makeLimiter(perIp, globalMax) {
     return true;
   };
 }
-const hits = new Map();
-let globalHits = [];
+const allowed = makeLimiter(LIMIT_PER_MIN, GLOBAL_LIMIT_PER_MIN);
 // Адрес телефона. За прокси хостинга (Render, Cloudflare) настоящий адрес приходит в заголовке.
 function clientIp(req) {
   const h = req.headers;
   return String(h['cf-connecting-ip'] || h['true-client-ip'] || String(h['x-forwarded-for'] || '').split(',')[0]).trim() ||
     req.socket.remoteAddress || 'unknown';
 }
-function allowed(ip) {
-  const now = Date.now();
-  globalHits = globalHits.filter((t) => now - t < 60000);
-  if (globalHits.length >= GLOBAL_LIMIT_PER_MIN) return false;
-  const list = (hits.get(ip) || []).filter((t) => now - t < 60000);
-  if (list.length >= LIMIT_PER_MIN) { hits.set(ip, list); return false; }
-  list.push(now);
-  hits.set(ip, list);
-  globalHits.push(now);
-  return true;
-}
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, list] of hits) {
-    if (!list.some((t) => now - t < 60000)) hits.delete(ip);
-  }
-}, 60000).unref();
 
 function sendJson(res, status, body) {
   const data = JSON.stringify(body);
@@ -356,7 +337,6 @@ function piperSpeak(text) {
 
 async function handleSpeak(req, res) {
   if (!speakLimit(clientIp(req))) return sendJson(res, 429, { error: 'busy' });
-  if (!GEMINI_KEY) return sendJson(res, 500, { error: 'no_key' });
   let body;
   try { body = JSON.parse(await readBody(req)); } catch (e) { return sendJson(res, 400, { error: 'bad_request' }); }
   const lang = LANGS[body.lang] ? body.lang : 'ru';
@@ -374,6 +354,7 @@ async function handleSpeak(req, res) {
     else console.error('Piper не сработал (' + out.error + '), пробую Gemini TTS');
   }
   if (!audio) {
+    if (!GEMINI_KEY) return sendJson(res, 500, { error: 'no_key' });
     let last = null;
     for (const model of TTS_MODELS) {
       const t0 = Date.now();
