@@ -39,9 +39,10 @@ const GLOBAL_LIMIT_PER_MIN = Number(process.env.GLOBAL_LIMIT_PER_MIN) || 60;
 const GEO_BASE = (process.env.GEOCODER_URL || 'https://nominatim.openstreetmap.org').replace(/\/+$/, '');
 const PUBLIC = path.join(__dirname, 'public');
 const MAX_BODY = 8 * 1024 * 1024;
+const MAX_IMAGES = 8; // столько ракурсов присылает «Осмотреть комнату»
 
 const LANGS = { kk: 'Kazakh', ru: 'Russian', en: 'English' };
-const MODES = new Set(['around', 'text', 'thing', 'question']);
+const MODES = new Set(['around', 'room', 'text', 'thing', 'question']);
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -56,11 +57,12 @@ const TYPES = {
 
 function systemPrompt(language) {
   return 'You are Raiko-Your Eye, the eyes of a blind or low-vision person. ' +
-    'You get one frame from their phone camera. Answer only in ' + language + '. ' +
+    'You get one or more frames from their phone camera. Answer only in ' + language + '. ' +
     'Talk to the person directly in plain spoken sentences: no lists, no markdown, no emoji, because your answer is read aloud. ' +
     'Say the most important thing first. If there are obstacles, steps, kerbs, cars or other hazards, name them first. ' +
     'Give positions as left, right, straight ahead, near or far. ' +
-    'Never say that the way is clear, safe or free of danger: one frame cannot prove that, and the person may rely on it. ' +
+    'Never give distances in metres or steps: they cannot be measured from a picture. ' +
+    'Never say that the way is clear, safe or free of danger: a picture cannot prove that, and the person may rely on it. ' +
     'Only name hazards you actually see. If the frame shows only a close object or sign and not the path, say that the path is not visible. ' +
     'Never guess who a person is: describe only clothing and what they are doing. ' +
     'If the picture is too dark, blurry or cut off, say so and say how to point the camera. ' +
@@ -68,6 +70,12 @@ function systemPrompt(language) {
 }
 
 function taskPrompt(mode, question, language) {
+  if (mode === 'room') {
+    return 'Task: these frames were taken in order while the person slowly turned the camera around the room. Neighbouring frames overlap. ' +
+      'Join them into one description of the room: hazards first, then the doors, furniture, people and readable signs. ' +
+      'Mention each thing once, even if it is in several frames. Give positions relative to where the camera pointed at the start of the turn. ' +
+      'End by saying which parts were not visible or were blurred. If all frames show the same direction, say that only one direction was seen. Keep it under 120 words.';
+  }
   if (mode === 'text') {
     return 'Task: read aloud all the text in the picture in reading order, exactly as written. ' +
       'If it is not in ' + language + ', add a short translation into ' + language + ' after it. ' +
@@ -142,12 +150,12 @@ const TRY_TIMEOUT = Number(process.env.AI_TIMEOUT_SEC) * 1000 || 15000;
 const THINKING = process.env.THINKING_LEVEL === undefined ? 'low' : process.env.THINKING_LEVEL.trim();
 
 // Один запрос к одной модели Gemini. Возвращает { text } или { status, detail } при ошибке.
-async function askGeminiModel(model, image, system, task, thinking) {
+async function askGeminiModel(model, images, system, task, thinking) {
   const payload = {
     contents: [{
       role: 'user',
       parts: [
-        { inline_data: { mime_type: 'image/jpeg', data: image } },
+        ...images.map((data) => ({ inline_data: { mime_type: 'image/jpeg', data } })),
         { text: system + '\n\n' + task }
       ]
     }]
@@ -167,7 +175,7 @@ async function askGeminiModel(model, image, system, task, thinking) {
   if (!r.ok) {
     const detail = (await r.text()).slice(0, 400);
     // Если модель не поддерживает настройку размышления, повторяем без неё
-    if (r.status === 400 && thinking && /thinking/i.test(detail)) return askGeminiModel(model, image, system, task, '');
+    if (r.status === 400 && thinking && /thinking/i.test(detail)) return askGeminiModel(model, images, system, task, '');
     return { status: r.status, detail };
   }
   const data = await r.json();
@@ -177,11 +185,11 @@ async function askGeminiModel(model, image, system, task, thinking) {
 }
 
 // Запрос к Gemini с переходом на запасные модели.
-async function askGemini(image, system, task) {
+async function askGemini(images, system, task) {
   let last = { status: 502, detail: 'нет моделей' };
   for (const model of [MODEL].concat(FALLBACK_MODELS)) {
     const t0 = Date.now();
-    const out = await askGeminiModel(model, image, system, task, THINKING);
+    const out = await askGeminiModel(model, images, system, task, THINKING);
     const sec = ((Date.now() - t0) / 1000).toFixed(1);
     if (!out.status && out.text) { console.log('Ответ от ' + model + ' за ' + sec + ' с'); return out; }
     console.error('Модель ' + model + ' не ответила (' + (out.status || 'пустой ответ') + ') за ' + sec + ' с');
@@ -194,7 +202,7 @@ async function askGemini(image, system, task) {
 }
 
 // Запрос к Claude (Anthropic). Возвращает { text } или { status, detail } при ошибке.
-async function askClaude(image, system, task) {
+async function askClaude(images, system, task) {
   const r = await fetch(BASE + '/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01' },
@@ -205,7 +213,7 @@ async function askClaude(image, system, task) {
       messages: [{
         role: 'user',
         content: [
-          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
+          ...images.map((data) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } })),
           { type: 'text', text: task }
         ]
       }]
@@ -420,16 +428,17 @@ async function handleLook(req, res) {
   try { body = JSON.parse(await readBody(req)); }
   catch (e) { return sendJson(res, e.code === 'too_large' ? 413 : 400, { error: 'bad_request' }); }
 
-  const image = typeof body.image === 'string' ? body.image.replace(/^data:image\/\w+;base64,/, '') : '';
+  // image: один кадр (так шлёт страница из старого кеша), images: несколько
+  const images = (Array.isArray(body.images) ? body.images : [body.image]).map((s) => String(s || '').replace(/^data:image\/\w+;base64,/, ''));
   const mode = MODES.has(body.mode) ? body.mode : 'around';
   const language = LANGS[body.lang] || LANGS.ru;
   const question = String(body.question || '').replace(/["\n\r]/g, ' ').trim().slice(0, 300);
-  if (!image || image.length < 100 || !/^[A-Za-z0-9+/=]+$/.test(image)) return sendJson(res, 400, { error: 'bad_request' });
+  if (!images.length || images.length > MAX_IMAGES || images.some((s) => s.length < 100 || !/^[A-Za-z0-9+/=]+$/.test(s))) return sendJson(res, 400, { error: 'bad_request' });
   if (mode === 'question' && !question) return sendJson(res, 400, { error: 'bad_request' });
 
   try {
     const ask = PROVIDER === 'anthropic' ? askClaude : askGemini;
-    const out = await ask(image, systemPrompt(language), taskPrompt(mode, question, language));
+    const out = await ask(images, systemPrompt(language), taskPrompt(mode, question, language));
     if (out.status) {
       console.error('Ошибка ИИ-сервиса', out.status, out.detail);
       const keyProblem = out.status === 401 || out.status === 403 || (out.status === 400 && /api[ _]?key/i.test(out.detail));

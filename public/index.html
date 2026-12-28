@@ -158,6 +158,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   </div>
   <button type="button" class="where" id="camOff" hidden><svg class="i" aria-hidden="true"><use href="#i-cam"/></svg><span id="l-camOff"></span></button>
   <button type="button" class="where" id="btn-around" data-mode="around"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span id="t-around"></span></button>
+  <button type="button" class="where" id="btn-room"><svg class="i" aria-hidden="true"><use href="#i-cam"/></svg><span id="l-room"></span></button>
   <button type="button" class="where" id="btn-where"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span id="l-where"></span></button>
   <button type="button" class="where" id="btn-call"><svg class="i" aria-hidden="true"><use href="#i-call"/></svg><span id="l-call"></span></button>
   <div class="pair">
@@ -168,6 +169,8 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     <button type="button" id="repeat" disabled><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg><span id="l-repeat"></span></button>
     <button type="button" id="stop"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg><span id="l-stop"></span></button>
   </div>
+  <button type="button" class="where" id="btn-pause"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg><span id="l-pause"></span></button>
+  <button type="button" class="where" id="btn-rate"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg><span id="l-rate"></span></button>
   <button type="button" class="where" id="flip" hidden><svg class="i" aria-hidden="true"><use href="#i-flip"/></svg><span id="l-flip"></span></button>
 
   <form class="voice" id="ask">
@@ -189,7 +192,8 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
 <script>
 (function(){
   var T={
-    ru:{around:"Что вокруг?",text:"Прочитать текст",thing:"Что это за предмет?",
+    ru:{room:"Осмотреть комнату",roomStart:"Медленно поворачивайте камеру по комнате, пока слышите сигналы. Начинаю.",camLost:"Камера не показывает новые кадры. Пробую включить её снова.",camBack:"Камера снова работает.",camDark:"Ничего не видно: камера закрыта или слишком темно.",pause:"Остановить всё",resume:"Продолжить",paused:"Raiko остановлен, камера выключена. Чтобы продолжить, подержите палец на экране или нажмите кнопку «Продолжить».",resumed:"Raiko снова работает.",stopped:"Остановлено.",rate:"Темп речи",rates:"обычный|быстрый|очень быстрый",
+        around:"Что вокруг?",text:"Прочитать текст",thing:"Что это за предмет?",
         mic:"Сказать голосом",micStop:"Слушаю. Нажмите, чтобы закончить",ph:"Или напишите вопрос",ask:"Спросить",repeat:"Повторить",stop:"Стоп",
         ready:"Готов",looking:"Смотрю…",speaking:"Говорю…",listening:"Слушаю…",
         intro:"Коснитесь воды в любом месте.",
@@ -211,7 +215,8 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
         readyApp:"Raiko готов.",noCam:"Камера недоступна. Разрешите камеру для Raiko в настройках телефона и попробуйте ещё раз.",offlineApp:"Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.",waking:"Подключаюсь к серверу, это может занять до минуты…",
         noRepeat:"Пока нечего повторять.",langName:"Русский язык.",more:"Все кнопки ниже",one:"Что передо мной",two:"Где я",three:"Позвонить",call:"Позвонить",who:"Кому позвонить?",calling:"Звоню: {n}. Коснитесь экрана, чтобы отменить.",cancelled:"Звонок отменён.",notFound:"Не нашёл в контактах: {n}. Скажите имя ещё раз.",choose:"Уточните, кому звонить. {n} Скажите номер или имя.",nth:"Первый: |Второй: |Третий: ",callApp:"Звонить можно только в новом приложении Raiko для Android.",noContacts:"Нет доступа к контактам. Разрешите контакты для Raiko в настройках телефона.",noCall:"Нет разрешения звонить. Разрешите телефон для Raiko в настройках.",dialOpen:"Номер набран. Нажмите кнопку вызова на экране телефона.",
         kkFallback:""},
-    kk:{around:"Айналамда не бар?",text:"Мәтінді оқу",thing:"Бұл қандай зат?",
+    kk:{room:"Бөлмені шолу",roomStart:"Дыбыстық белгілер естіліп тұрғанда камераны бөлме бойымен баяу бұрыңыз. Бастаймын.",camLost:"Камера жаңа кадр көрсетпей тұр. Қайта қосып көремін.",camBack:"Камера қайта жұмыс істеп тұр.",camDark:"Ештеңе көрінбейді: камера жабық немесе тым қараңғы.",pause:"Бәрін тоқтату",resume:"Жалғастыру",paused:"Raiko тоқтатылды, камера өшірулі. Жалғастыру үшін саусағыңызды экранда ұстап тұрыңыз немесе «Жалғастыру» батырмасын басыңыз.",resumed:"Raiko қайта жұмыс істеп тұр.",stopped:"Тоқтатылды.",rate:"Сөйлеу жылдамдығы",rates:"қалыпты|жылдам|өте жылдам",
+        around:"Айналамда не бар?",text:"Мәтінді оқу",thing:"Бұл қандай зат?",
         mic:"Дауыспен айту",micStop:"Тыңдап тұрмын. Аяқтау үшін басыңыз",ph:"Немесе сұрағыңызды жазыңыз",ask:"Сұрау",repeat:"Қайталау",stop:"Тоқтату",
         ready:"Дайын",looking:"Қарап жатырмын…",speaking:"Айтып жатырмын…",listening:"Тыңдап тұрмын…",
         intro:"Судың кез келген жерін түртіңіз.",
@@ -233,7 +238,8 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
         readyApp:"Raiko дайын.",noCam:"Камера қолжетімсіз. Телефон баптауларында Raiko-ға камераға рұқсат беріп, қайталап көріңіз.",offlineApp:"Сервермен байланыс жоқ. Интернетті тексеріп, қайталап көріңіз.",waking:"Серверге қосылып жатырмын, бір минутқа дейін созылуы мүмкін…",
         noRepeat:"Әзірге қайталайтын ештеңе жоқ.",langName:"Қазақ тілі.",more:"Барлық батырма төменде",one:"Алдымда не бар",two:"Мен қайдамын",three:"Қоңырау шалу",call:"Қоңырау шалу",who:"Кімге қоңырау шалайын?",calling:"Қоңырау шаламын: {n}. Болдырмау үшін экранды түртіңіз.",cancelled:"Қоңырау тоқтатылды.",notFound:"Контактілерден табылмады: {n}. Атын қайта айтыңыз.",choose:"Кімге қоңырау шалу керегін нақтылаңыз. {n} Нөмірін немесе атын айтыңыз.",nth:"Бірінші: |Екінші: |Үшінші: ",callApp:"Қоңырау шалу тек Android-қа арналған жаңа Raiko қолданбасында жұмыс істейді.",noContacts:"Контактілерге рұқсат жоқ. Телефон баптауларында Raiko-ға рұқсат беріңіз.",noCall:"Қоңырау шалуға рұқсат жоқ. Телефон баптауларында Raiko-ға рұқсат беріңіз.",dialOpen:"Нөмір терілді. Телефон экранындағы қоңырау батырмасын басыңыз.",
         kkFallback:"Қазақ дауысы жоқ, орыс дауысымен оқимын."},
-    en:{around:"What is around me?",text:"Read the text",thing:"What is this object?",
+    en:{room:"Scan the room",roomStart:"Slowly turn the camera around the room while you hear the beeps. Starting.",camLost:"The camera is not giving new frames. I am trying to restart it.",camBack:"The camera is working again.",camDark:"I cannot see anything: the camera is covered or it is too dark.",pause:"Stop everything",resume:"Continue",paused:"Raiko is stopped and the camera is off. To continue, hold your finger on the screen or press the Continue button.",resumed:"Raiko is working again.",stopped:"Stopped.",rate:"Speech speed",rates:"normal|fast|very fast",
+        around:"What is around me?",text:"Read the text",thing:"What is this object?",
         mic:"Say it by voice",micStop:"Listening. Press to finish",ph:"Or type your question",ask:"Ask",repeat:"Repeat",stop:"Stop",
         ready:"Ready",looking:"Looking…",speaking:"Speaking…",listening:"Listening…",
         intro:"Tap the water anywhere.",
@@ -261,9 +267,9 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   /* Слово сравнивается целиком. Знак ~ в конце значит «любое окончание» (оқы~ подходит к «оқып», «оқышы»).
      Раньше «камер» в любой фразе переключало камеру («что видит камера»), а «где я» срабатывало на «где ящик». */
   var CMD={
-    ru:{around:["что вокруг","что передо мной","что впереди","опиши~","вокруг"],text:["прочитай","прочти","читай","прочитать","текст"],thing:["что это","что за предмет","что у меня в руке","предмет"],repeat:["повтори","еще раз"],stop:["стоп","хватит","замолчи","тихо"],where:["где я","мой адрес","где нахожусь","какая улица","на какой я улице"],flip:["переключи~","смени камеру","другая камера","передн~","задн~","селфи"],help:["помощь","помоги","что ты умеешь","как пользоваться"]},
-    kk:{around:["айналамда~","алдымда~","сипатта~","айнала~"],text:["оқы~","мәтін~"],thing:["бұл не","қандай зат","қолымда не~","зат"],repeat:["қайтала~","тағы бір рет","тағы айт~"],stop:["тоқта~","стоп","жетеді","үндеме"],where:["қайдамын","мекенжай~","қай көше~"],flip:["ауыстыр~","алдыңғы камера","артқы камера"],help:["көмек~","не істей аласың","қалай қолданамын"]},
-    en:{around:["what is around~","what's around~","around me","in front~","describe~"],text:["read"],thing:["what is this","what's this","what am i holding","object"],repeat:["repeat","again"],stop:["stop","quiet","be quiet"],where:["where am i","my address","which street","what street"],flip:["switch camera","switch the camera","change camera","flip~","selfie","front camera","back camera"],help:["help","what can you do","how to use~"]}
+    ru:{around:["что вокруг","что передо мной","что впереди","опиши~","вокруг"],text:["прочитай","прочти","читай","прочитать","текст"],thing:["что это","что за предмет","что у меня в руке","предмет"],repeat:["повтори","еще раз"],stop:["стоп","хватит","замолчи","тихо"],where:["где я","мой адрес","где нахожусь","какая улица","на какой я улице"],room:["осмотри~","обзор~"],pause:["пауза","останови все","выключи камеру"],resume:["продолжи~","продолжай","включи камеру"],fast:["быстрее"],slow:["медленнее"],flip:["переключи~","смени камеру","другая камера","передн~","задн~","селфи"],help:["помощь","помоги","что ты умеешь","как пользоваться"]},
+    kk:{around:["айналамда~","алдымда~","сипатта~","айнала~"],text:["оқы~","мәтін~"],thing:["бұл не","қандай зат","қолымда не~","зат"],repeat:["қайтала~","тағы бір рет","тағы айт~"],stop:["тоқта~","стоп","жетеді","үндеме"],where:["қайдамын","мекенжай~","қай көше~"],room:["бөлмені~","шолу"],pause:["кідірт~","бәрін тоқтат~","камераны өшір~"],resume:["жалғастыр~","камераны қос~"],fast:["жылдамырақ","тезірек"],slow:["баяуырақ","баяу"],flip:["ауыстыр~","алдыңғы камера","артқы камера"],help:["көмек~","не істей аласың","қалай қолданамын"]},
+    en:{around:["what is around~","what's around~","around me","in front~","describe~"],text:["read"],thing:["what is this","what's this","what am i holding","object"],repeat:["repeat","again"],stop:["stop","quiet","be quiet"],where:["where am i","my address","which street","what street"],room:["scan~","look around"],pause:["pause","stop everything","camera off"],resume:["resume","continue"],fast:["faster"],slow:["slower"],flip:["switch camera","switch the camera","change camera","flip~","selfie","front camera","back camera"],help:["help","what can you do","how to use~"]}
   };
   function norm(s){ return String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[.!?,;:«»"()—–-]/g," ").replace(/\s+/g," ").trim(); }
   function $(id){return document.getElementById(id)}
@@ -275,6 +281,10 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   var busy=false, listening=false, camOn=false, pendingJob=null, lastAnswer="";
   var state="ready", showing="intro", speakToken=0, rec=null, audioCtx=null, unlocked=false, wake=null;
   var video=$("video");
+  /* paused: человек остановил всё. task растёт при каждом запросе и остановке: ответ на старый запрос отбрасывается */
+  var paused=false, task=0, taskCtl=null, camLost=false, lastFrame=0;
+  var RATES=[1,1.3,1.6], rate=0;
+  try{ rate=RATES[localStorage.getItem("raiko-rate")]?Number(localStorage.getItem("raiko-rate")):0; }catch(e){}
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   /* Android-приложение Raiko (папка android/): в WebView нет браузерного распознавания речи,
      его заменяет распознавание Android через мост RaikoNative. Интерфейс тот же, что у SpeechRecognition. */
@@ -311,13 +321,14 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     $("l-camOff").textContent=t("camOff");
     $("l-flip").textContent=facing==="environment"?t("flipFront"):t("flipBack");
     $("flip").setAttribute("aria-label",facing==="environment"?t("flipFront"):t("flipBack"));
-    $("l-where").textContent=t("where");
+    $("l-where").textContent=t("where"); $("l-room").textContent=t("room");
+    $("l-pause").textContent=t(paused?"resume":"pause"); $("l-rate").textContent=rateText();
     $("note").textContent=t("note");
     ["kk","ru","en"].forEach(function(l){ $("lang-"+l).setAttribute("aria-pressed", String(l===lang)); });
     setStatus(state);
     if(showing) $("answer").textContent=t(showing);
   }
-  function lock(on){ ["btn-around","btn-text","btn-thing","btn-where","btn-call","send"].forEach(function(id){ $(id).disabled=on; }); }
+  function lock(on){ ["btn-around","btn-room","btn-text","btn-thing","btn-where","btn-call","send"].forEach(function(id){ $(id).disabled=on; }); }
 
   /* ---------- звук ---------- */
   function unlock(){
@@ -395,14 +406,14 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     p.catch(function(){}); /* ошибку обработает тот, кто будет ждать этот кусок */
     return p;
   }
-  /* onPhone: текст с именем или номером из контактов произносит сам телефон, на сервер он не уходит */
+  /* onPhone: говорит сам телефон. Так имена из контактов не уходят на сервер, а сообщения о сбоях звучат без сети */
   function say(text,onDone,onPhone){
     if(!text){ if(onDone) onDone(); return; }
     var my=++speakToken, l=lang;
     try{ player.pause(); }catch(e){}
     try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
     try{ if(NATIVE) NATIVE.stopSpeak(); }catch(e){}
-    if(onPhone&&NATIVE){ deviceSay(text,onDone,my); return; }
+    if(onPhone){ deviceSay(text,onDone,my); return; }
     var pieces=chunksOf(text), i=0, pending=fetchSpeech(pieces[0],l), switched=false;
     setStatus("speaking");
     /* Сервер не ответил: дочитываем остаток голосом телефона */
@@ -419,7 +430,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
         if(my!==speakToken) return;
         player.onended=playNext;
         player.onerror=function(){ fallback(idx); };
-        player.src=url;
+        player.src=url; player.defaultPlaybackRate=player.playbackRate=RATES[rate];
         var p=player.play(); if(p&&p.catch) p.catch(function(){ fallback(idx); });
       },function(){ fallback(idx); });
     }
@@ -434,7 +445,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
       setStatus("speaking");
       nb.ttsDone=function(x){ if(x!==nid||my!==speakToken) return; setStatus("ready"); if(onDone) onDone(); };
       nb.ttsErr=function(x){ if(x!==nid||my!==speakToken) return; setStatus("ready"); announce(text); };
-      try{ NATIVE.speak(text,lang,nid); }catch(e){ setStatus("ready"); announce(text); }
+      try{ if(NATIVE.setRate) NATIVE.setRate(RATES[rate]); NATIVE.speak(text,lang,nid); }catch(e){ setStatus("ready"); announce(text); }
       return;
     }
     if(!("speechSynthesis" in window)||!window.SpeechSynthesisUtterance){ announce(text); setStatus("ready"); if(onDone) onDone(); return; }
@@ -454,7 +465,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
       if(i>=parts.length){ setStatus("ready"); if(onDone) onDone(); return; }
       var piece=parts[i++].trim(); if(!piece){ next(); return; }
       var u=new SpeechSynthesisUtterance(piece);
-      u.lang=useLang; if(voice) u.voice=voice;
+      u.lang=useLang; u.rate=RATES[rate]; if(voice) u.voice=voice;
       u.onend=next;
       u.onerror=function(ev){
         if(my!==speakToken||(ev&&(ev.error==="interrupted"||ev.error==="canceled"))) return;
@@ -471,6 +482,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     video.srcObject=null; camOn=false;
   }
   async function startCamera(){
+    if(paused) return false;
     if(camOn) return true;
     try{
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error("no camera api");
@@ -480,9 +492,10 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
       }catch(e1){
         stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:false});
       }
+      if(paused){ stream.getTracks().forEach(function(tr){ tr.stop(); }); return false; } /* остановили, пока камера включалась */
       video.srcObject=stream;
       try{ await video.play(); }catch(e){}
-      camOn=true; $("camOff").hidden=true;
+      camOn=true; lastFrame=performance.now()+3000; $("camOff").hidden=true; /* 3 с на разогрев камеры */
       $("water").classList.toggle("front",facing==="user");
       countCameras();
       keepAwake();
@@ -500,7 +513,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     $("flip").hidden=camCount<2;
   }
   async function flipCamera(){
-    if(busy) return;
+    if(busy||blocked()) return;
     facing=facing==="environment"?"user":"environment";
     stopCamera();
     var ok=await startCamera();
@@ -515,13 +528,14 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   /* Android останавливает камеру, когда приложение свёрнуто. При возврате включаем её заново */
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState!=="visible"){ if(calling) stopSpeaking(); return; }
+    lastFrame=performance.now()+3000;
     if(camOn&&!trackAlive()){ stopCamera(); startCamera(); }
     else if(camOn) keepAwake();
   });
   $("camOff").addEventListener("click",function(){ startCamera(); });
 
-  function toJpeg(source,w,h){
-    var k=Math.min(1,1280/Math.max(w,h));
+  function toJpeg(source,w,h,max){
+    var k=Math.min(1,(max||1280)/Math.max(w,h));
     var c=document.createElement("canvas");
     c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k));
     c.getContext("2d").drawImage(source,0,0,c.width,c.height);
@@ -530,28 +544,101 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   function trackAlive(){
     try{ var tr=video.srcObject&&video.srcObject.getVideoTracks()[0]; return !!tr&&tr.readyState==="live"; }catch(e){ return false; }
   }
-  function grab(){
+  function grab(max){
     if(!camOn||!video.videoWidth||!trackAlive()) return "";
-    try{ return toJpeg(video,video.videoWidth,video.videoHeight); }catch(e){ return ""; }
+    try{ return toJpeg(video,video.videoWidth,video.videoHeight,max); }catch(e){ return ""; }
   }
+
+  /* Кадры действительно идут: зависшая камера остаётся «включённой» и отдаёт старую картинку */
+  function live(){
+    try{ return trackAlive()&&!video.srcObject.getVideoTracks()[0].muted&&performance.now()-lastFrame<800; }catch(e){ return false; }
+  }
+  /* Камера закрыта пальцем или карманом: во всём кадре нет ни одного светлого места */
+  function dark(){
+    try{
+      var c=document.createElement("canvas"); c.width=16; c.height=12;
+      var x=c.getContext("2d"); x.drawImage(video,0,0,16,12);
+      var d=x.getImageData(0,0,16,12).data;
+      for(var i=0;i<d.length;i+=4) if(d[i]+d[i+1]+d[i+2]>90) return false;
+      return true;
+    }catch(e){ return false; }
+  }
+  /* Считаем показанные кадры: video.currentTime идёт и у зависшей камеры. Браузер без счётчика (всегда 0) ловит только обрыв */
+  var lastCount=0, counts=false, steady=0, lastTick=0;
+  function frameCount(){ try{ return video.getVideoPlaybackQuality().totalVideoFrames||0; }catch(e){ return 0; } }
+  setInterval(function(){
+    var now=performance.now(), n=frameCount(); if(n) counts=true;
+    var moved=counts?n>0&&n!==lastCount:true;
+    if(document.hidden||!camOn||now-lastTick>700) lastFrame=Math.max(lastFrame,now); /* страница спала: это не сбой камеры */
+    lastTick=now; lastCount=n; steady=moved?steady+1:0;
+    if(document.hidden||!camOn) return;
+    if(moved) lastFrame=Math.max(lastFrame,now);
+    if(listening||calling||busy) return;
+    if(camLost){ if(steady>=5&&live()&&video.videoWidth){ /* секунда свежих кадров подряд */ camLost=false; show("camBack"); say(t("camBack"),null,true); } return; }
+    if(!live()){ camLost=true; fail("camLost"); stopCamera(); startCamera(); }
+  },200);
+  async function ensureCamera(){
+    if(camOn&&!live()) stopCamera();
+    if(!camOn&&!await startCamera()) return false;
+    for(var n=0;n<30&&video.readyState<2;n++) await sleep(100); /* ждём первый кадр, иначе он чёрный */
+    return video.readyState>=2;
+  }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+  /* ---------- остановка ---------- */
+  /* Обрывает запрос, обзор комнаты, микрофон и речь */
+  function halt(){
+    task++;
+    if(taskCtl) taskCtl.abort();
+    if(listening){ rec.onend=rec.onerror=null; try{ rec.stop(); }catch(e){} listening=false; micUI(); }
+    if(busy){ busy=false; lock(false); setStatus("ready"); }
+    stopSpeaking();
+  }
+  function setPaused(on){
+    halt(); paused=on; camLost=false; $("asked").hidden=true;
+    if(on) stopCamera(); else startCamera();
+    show(on?"paused":"resumed"); render(); say(t(showing),null,true);
+  }
+  function blocked(){ if(!paused) return false; beep(220,120); show("paused"); say(t("paused"),null,true); return true; }
+  $("btn-pause").addEventListener("click",function(){ setPaused(!paused); });
+  function rateText(){ return t("rate")+": "+t("rates").split("|")[rate]; }
+  /* Новый темп слышен сразу: фраза о нём и есть образец */
+  function setRate(n){ rate=n; try{ localStorage.setItem("raiko-rate",n); }catch(e){} render(); say(rateText()+"."); }
+  $("btn-rate").addEventListener("click",function(){ setRate((rate+1)%RATES.length); });
+
+  /* ---------- обзор комнаты ----------
+     8 ракурсов примерно за 10 секунд, пока человек поворачивает камеру. Кадры живут только в памяти до ответа. */
+  async function scanRoom(){
+    if(busy||blocked()) return;
+    busy=true; lock(true); stopSpeaking(); $("asked").hidden=true;
+    var my=++task, frames=[], err="";
+    if(await ensureCamera()){
+      if(my!==task) return;
+      show("roomStart");
+      await Promise.race([new Promise(function(r){ say(t("roomStart"),r); }),sleep(15000)]); /* если голос не сработал, не ждём вечно */
+      for(var i=0;i<8;i++){
+        if(my!==task) return;
+        setStatus("looking");
+        if(!live()){ err="camLost"; break; }
+        var img=dark()?"":grab(900);
+        if(img) frames.push(img);
+        beep(700,50); await sleep(1300);
+      }
+      if(!err&&!frames.length) err="camDark";
+    } else err="noCam";
+    if(my!==task) return;
+    busy=false; lock(false); setStatus("ready");
+    if(err) fail(err); else send(frames,{mode:"room"});
+  }
+  $("btn-room").addEventListener("click",scanRoom);
 
   /* ---------- запрос к серверу ---------- */
   async function look(job){
-    if(busy) return;
-    var img=grab();
-    /* Камера была включена, но остановилась: пробуем включить её заново, а не открывать окно фото */
-    if(!img&&camOn&&!trackAlive()){
-      stopCamera();
-      if(await startCamera()){
-        for(var w=0;w<20&&!video.videoWidth;w++) await new Promise(function(r){ setTimeout(r,100); });
-        img=grab();
-      }
-    }
-    if(!img&&!camOn&&await startCamera()){
-      for(var n=0;n<20&&!video.videoWidth;n++) await new Promise(function(r){ setTimeout(r,100); });
-      img=grab();
-    }
-    if(img){ send(img,job); return; }
+    if(busy||blocked()) return;
+    var my=task, img=await ensureCamera()?grab():"";
+    if(my!==task) return;
+    if(img&&dark()){ fail("camDark"); return; }
+    if(img){ send([img],job); return; }
     /* В Android-приложении окно выбора фото незрячему не поможет: говорим, что камера недоступна */
     if(NATIVE){ fail("noCam"); return; }
     /* Камера не включена: запасной путь через обычный снимок */
@@ -563,22 +650,24 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     var job=pendingJob||{mode:"around"}; pendingJob=null;
     if(!f) return;
     var url=URL.createObjectURL(f), im=new Image();
-    im.onload=function(){ var data=""; try{ data=toJpeg(im,im.naturalWidth,im.naturalHeight); }catch(err){} URL.revokeObjectURL(url); if(data) send(data,job); else fail("err"); };
+    im.onload=function(){ var data=""; try{ data=toJpeg(im,im.naturalWidth,im.naturalHeight); }catch(err){} URL.revokeObjectURL(url); if(data) send([data],job); else fail("err"); };
     im.onerror=function(){ URL.revokeObjectURL(url); fail("err"); };
     im.src=url;
   });
   /* Передаёт текст программе чтения с экрана, когда голос приложения не сработал */
   function announce(text){ var el=$("sr"); el.textContent=""; setTimeout(function(){ el.textContent=text; },60); }
-  function fail(key){ if(NATIVE&&key==="offline") key="offlineApp"; show(key); beep(220,220); try{ if(navigator.vibrate) navigator.vibrate(300); }catch(e){} say(t(key)); }
+  function fail(key){ if(NATIVE&&key==="offline") key="offlineApp"; show(key); beep(220,220); try{ if(navigator.vibrate) navigator.vibrate(300); }catch(e){} say(t(key),null,/^(cam|noCam|offline)/.test(key)); }
   /* Без этого при зависшей связи приложение навсегда оставалось «Смотрю…» и кнопки не нажимались */
   function fetchWithTimeout(url,opts,ms){
     var ctl=window.AbortController?new AbortController():null, timer=null;
+    taskCtl=ctl;
     if(ctl){ opts.signal=ctl.signal; timer=setTimeout(function(){ ctl.abort(); },ms); }
     return fetch(url,opts).finally(function(){ if(timer) clearTimeout(timer); });
   }
 
-  async function send(image,job){
+  async function send(images,job){
     if(busy) return;
+    var my=++task;
     busy=true; lock(true); stopSpeaking(); setStatus("looking"); beep(880,90);
     try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){}
     showing=null; $("answer").textContent="";
@@ -586,7 +675,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     var text="", errKey="";
     try{
       var r=await fetchWithTimeout("/api/look",{method:"POST",headers:{"content-type":"application/json"},
-        body:JSON.stringify({image:image,mode:job.mode,question:job.q||"",lang:lang})},70000);
+        body:JSON.stringify({images:images,mode:job.mode,question:job.q||"",lang:lang})},70000);
       var data={}; try{ data=await r.json(); }catch(e){}
       if(r.ok&&data.text){ text=String(data.text).trim(); }
       else if(data.error==="no_key"||data.error==="bad_key") errKey="noKey";
@@ -594,6 +683,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
       else if(data.error==="ai_busy") errKey="aiBusy";
       else errKey="err";
     }catch(e){ errKey="offline"; }
+    if(my!==task) return;
     busy=false; lock(false); setStatus("ready");
     if(text){
       answered(text);
@@ -616,6 +706,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   }
   async function whereAmI(){
     if(busy) return;
+    var my=++task;
     busy=true; lock(true); stopSpeaking(); setStatus("looking"); beep(880,90);
     $("asked").hidden=true; showing=null; $("answer").textContent=t("finding");
     var text="", errKey="";
@@ -632,6 +723,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
       }catch(e){ text=t("noAddr")+coords+"."; }
       if(text&&acc) text+=" "+t("accuracy").replace("{m}",acc);
     }catch(e){ errKey="noGeo"; }
+    if(my!==task) return;
     busy=false; lock(false); setStatus("ready");
     if(text) answered(text);
     else fail(errKey||"err");
@@ -648,7 +740,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     $("q").value=""; look({mode:"question",q:q});
   });
   $("repeat").addEventListener("click",function(){ if(lastAnswer) say(lastAnswer); });
-  $("stop").addEventListener("click",function(){ if(!cancelCall()) stopSpeaking(); });
+  $("stop").addEventListener("click",function(){ if(!cancelCall()) halt(); });
   $("btn-call").addEventListener("click",askCall);
   ["kk","ru","en"].forEach(function(l){
     /* Вслух называем выбранный язык: иначе без взгляда на экран непонятно, сработала ли кнопка */
@@ -755,7 +847,12 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     }
     if(callTarget(low)!==null){ callWho(said); return; }
     if(words<=5){
-      if(has(c.stop)){ stopSpeaking(); return; }
+      if(has(c.pause)){ setPaused(true); return; }
+      if(has(c.resume)){ if(paused) setPaused(false); else say(t("readyApp")); return; }
+      if(has(c.stop)){ halt(); return; }
+      if(has(c.room)){ scanRoom(); return; }
+      if(has(c.fast)){ setRate(Math.min(rate+1,RATES.length-1)); return; }
+      if(has(c.slow)){ setRate(Math.max(rate-1,0)); return; }
       if(has(c.where)){ whereAmI(); return; }
       if(has(c.flip)){ flipCamera(); return; }
       if(has(c.repeat)){ say(lastAnswer||t("noRepeat")); return; }
@@ -862,6 +959,13 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
   function markTour(){ try{ localStorage.setItem("raiko-tour-2","1"); }catch(e){} }
   function tourText(){ return NATIVE?t("tourApp"):SR?t("tour"):t("tourNoMic"); }
   function greet(){ unlock(); if(!tourDone()){ markTour(); say(tourText()); } else say(t("readyApp")); }
+  /* Долгое касание: микрофон; пока идёт запрос — остановить его; после полной остановки — продолжить */
+  function hold(){
+    if(paused) setPaused(false);
+    else if(busy){ halt(); show("stopped"); say(t("stopped"),null,true); }
+    else if(!toggleMic) say(t("noSR"));
+    else if(!listening) toggleMic();
+  }
   /* Кнопки громкости в Android-приложении: вверх = «Что вокруг?», вниз = вопрос голосом.
      Долгое нажатие меняет громкость как обычно (это делает само приложение). */
   window.raikoKey=function(k){
@@ -869,7 +973,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     drop(innerWidth/2,innerHeight/2);
     if(cancelCall()) return;
     if(k==="up"){ if(listening){ try{ rec.stop(); }catch(_){} return; } if(!busy) look({mode:"around"}); }
-    else if(k==="down"){ if(toggleMic) toggleMic(); else say(t("noSR")); }
+    else if(k==="down"){ if(listening) toggleMic(); else hold(); }
   };
   function onControl(el){ return !!(el&&el.closest&&el.closest("button,input,textarea,select,a,label,form")); }
   var pressTimer=null, longFired=false, pressX=0, pressY=0;
@@ -881,7 +985,7 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
     pressTimer=setTimeout(function(){
       pressTimer=null; longFired=true; clearTimeout(tapTimer); taps=0;
       try{ if(navigator.vibrate) navigator.vibrate(30); }catch(_){}
-      if(toggleMic){ if(!listening&&!busy) toggleMic(); } else say(t("noSR"));
+      hold();
     },650);
   });
   document.addEventListener("pointerup",cancelPress);

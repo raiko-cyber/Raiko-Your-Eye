@@ -39,8 +39,11 @@ assert.strictEqual(who('асхату петрову'), 'Асхат Петров'
 assert.strictEqual(who('асхату иванову'), '?Мама Асхата|Асхат Петров|Асхат Ким');
 assert.strictEqual(who('начальнику'), '?');
 
-const fake = http.createServer((req, res) => {
-  req.resume();
+let seen = 0; // сколько картинок дошло до ИИ в последнем запросе
+const fake = http.createServer(async (req, res) => {
+  let sent = '';
+  for await (const d of req) sent += d;
+  if (!/tts/.test(req.url)) seen = sent.split('inline_data').length - 1;
   const parts = /tts/.test(req.url)
     ? [{ inlineData: { mimeType: 'audio/L16;rate=24000', data: Buffer.alloc(4800).toString('base64') } }]
     : [{ text: 'Впереди дверь.' }];
@@ -49,7 +52,7 @@ const fake = http.createServer((req, res) => {
 fake.listen(0, async () => {
   const port = 3999, base = 'http://localhost:' + port;
   const app = spawn(process.execPath, ['server.js'], { cwd: __dirname, stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env,
-    PORT: port, PROVIDER: 'gemini', GEMINI_API_KEY: 'test', MODEL: '', GEMINI_BASE_URL: 'http://localhost:' + fake.address().port, RATE_LIMIT_PER_MIN: '3' } });
+    PORT: port, PROVIDER: 'gemini', GEMINI_API_KEY: 'test', MODEL: '', GEMINI_BASE_URL: 'http://localhost:' + fake.address().port, RATE_LIMIT_PER_MIN: '5' } });
   const post = (p, body) => fetch(base + p, { method: 'POST', body: JSON.stringify(body) });
   try {
     await new Promise((ok, no) => { app.stdout.once('data', ok); app.once('exit', () => no(new Error('сервер не запустился'))); });
@@ -57,6 +60,9 @@ fake.listen(0, async () => {
     assert.strictEqual((await (await post('/api/look', look)).json()).text, 'Впереди дверь.');
     assert.strictEqual((await post('/api/look', { image: 'x' })).status, 400);
     assert.strictEqual((await post('/api/look', look)).status, 200);
+    assert.strictEqual((await post('/api/look', { images: Array(8).fill(look.image), mode: 'room', lang: 'ru' })).status, 200);
+    assert.strictEqual(seen, 8);
+    assert.strictEqual((await post('/api/look', { images: Array(9).fill(look.image), mode: 'room' })).status, 400);
     assert.strictEqual((await post('/api/look', look)).status, 429);
     const wav = Buffer.from(await (await post('/api/speak', { text: 'Привет', lang: 'ru' })).arrayBuffer());
     assert.strictEqual(wav.toString('latin1', 0, 4), 'RIFF');

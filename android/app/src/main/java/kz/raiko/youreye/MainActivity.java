@@ -419,6 +419,7 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void speak(String text, String lang, String id) { speakTts(text, lang, id); }
+        @JavascriptInterface public void setRate(float r) { if (tts != null) tts.setSpeechRate(r); }
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
         @JavascriptInterface public void retry() { ui.post(MainActivity.this::retry); }
         // [[имя, номер], …], по одному номеру на человека (сначала основной). Пустая строка: нет разрешения
